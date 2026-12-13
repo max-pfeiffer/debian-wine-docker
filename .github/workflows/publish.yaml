@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "15 1 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   call-publish-docker-image:
     uses: ./.github/workflows/docker-image.yaml

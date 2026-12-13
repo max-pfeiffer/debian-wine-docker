@@ -39,8 +39,9 @@ def test_image_build(
     )
     assert result.exit_code == 0
 
-    furl_item: furl = furl(f"http://{registry_container.get_registry()}")
-    furl_item.path /= "v2/_catalog"
+    furl_item: furl = furl(f"http://{registry_container.get_registry()}").add(
+        path="v2/_catalog"
+    )
 
     # response: Response = get(furl_item.url, auth=BASIC_AUTH)
     response: Response = get(furl_item.url)
@@ -48,8 +49,9 @@ def test_image_build(
     assert response.status_code == 200
     assert response.json() == {"repositories": ["pfeiffermax/debian-wine"]}
 
-    furl_item: furl = furl(f"http://{registry_container.get_registry()}")
-    furl_item.path /= "v2/pfeiffermax/debian-wine/tags/list"
+    furl_item: furl = furl(f"http://{registry_container.get_registry()}").add(
+        path="v2/pfeiffermax/debian-wine/tags/list"
+    )
 
     # response: Response = get(furl_item.url, auth=BASIC_AUTH)
     response: Response = get(furl_item.url)

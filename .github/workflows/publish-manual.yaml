@@ -3,6 +3,9 @@ name: Publish Docker Image Manually
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   call-publish-docker-image:
     uses: ./.github/workflows/docker-image.yaml
