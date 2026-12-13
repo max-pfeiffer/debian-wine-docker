@@ -19,13 +19,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "bcrypt==5.1.0",
-    "furl==2.1.4",
     "pre-commit>=4.6.0,<5.0.0",
     "pytest>=9.0.3,<10.0.0",
     "pytest-mock>=3.15.1,<4.0.0",
     "pytest-cov>=7.1.0,<8.0.0",
-    "testcontainers==4.15.0",
     "ty>=1.4.0,<2.0.0",
 ]
 

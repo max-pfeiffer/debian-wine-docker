@@ -29,7 +29,9 @@ jobs:
       - name: Install dependencies
         run: |
           uv sync --locked --no-dev
-      - name: Build and publish Images to Docker Hub
+      - name: Show Podman version
+        run: podman version
+      - name: Build image with Podman and publish to Docker Hub
         env:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
