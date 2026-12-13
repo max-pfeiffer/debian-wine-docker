@@ -1,5 +1,5 @@
 [project]
-name = "debian-wine-docker"
+name = "debian-wine-oci-container-image"
 version = "0.1.0"
 description = "Debian Wine OCI container image"
 authors = [

@@ -1,22 +1,22 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![codecov](https://codecov.io/gh/max-pfeiffer/debian-wine-docker/graph/badge.svg?token=cFP6WZqhOs)](https://codecov.io/gh/max-pfeiffer/debian-wine-docker)
-[![Code Quality](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml)
-[![Test Image Build](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/test-image-build.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/test-image-build.yaml)
-[![Publish Container Image](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml)
+[![codecov](https://codecov.io/gh/max-pfeiffer/debian-wine-oci-container-image/graph/badge.svg?token=cFP6WZqhOs)](https://codecov.io/gh/max-pfeiffer/debian-wine-oci-container-image)
+[![Code Quality](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/code-quality.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/code-quality.yaml)
+[![Test Image Build](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/test-image-build.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/test-image-build.yaml)
+[![Publish Container Image](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/publish.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-oci-container-image/actions/workflows/publish.yaml)
 
 # Debian Wine OCI Container Image
 Slim Debian image with [Wine](https://www.winehq.org/) installed.
 
 New versions of that image will be build when a [new stable version of Wine was released](https://gitlab.winehq.org/wine/wine/-/releases).
-[Image tags](https://github.com/max-pfeiffer/debian-wine-docker/pkgs/container/debian-wine) correspond to Wine versions.
+[Image tags](https://github.com/max-pfeiffer/debian-wine-oci-container-image/pkgs/container/debian-wine) correspond to Wine versions.
 
 ```shell
 podman pull ghcr.io/max-pfeiffer/debian-wine:latest
 ```
 
-**GitHub Container Registry:** https://github.com/max-pfeiffer/debian-wine-docker/pkgs/container/debian-wine
+**GitHub Container Registry:** https://github.com/max-pfeiffer/debian-wine-oci-container-image/pkgs/container/debian-wine
 
 Images are published with a signed [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds),
 which can be verified with the GitHub CLI:
@@ -25,7 +25,7 @@ which can be verified with the GitHub CLI:
 gh attestation verify oci://ghcr.io/max-pfeiffer/debian-wine:latest --owner max-pfeiffer
 ```
 
-**GitHub Repository:** https://github.com/max-pfeiffer/debian-wine-docker
+**GitHub Repository:** https://github.com/max-pfeiffer/debian-wine-oci-container-image
 
 ## Development
 The image is defined in [build/Containerfile](build/Containerfile) and built with [Podman](https://podman.io/).

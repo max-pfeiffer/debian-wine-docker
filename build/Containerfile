@@ -2,7 +2,7 @@ FROM docker.io/library/debian:trixie-slim
 
 # Links the GHCR package to the repository, see
 # https://docs.github.com/en/packages/learn-github-packages/connecting-a-repository-to-a-package
-LABEL org.opencontainers.image.source="https://github.com/max-pfeiffer/debian-wine-docker" \
+LABEL org.opencontainers.image.source="https://github.com/max-pfeiffer/debian-wine-oci-container-image" \
       org.opencontainers.image.description="Slim Debian image with Wine installed" \
       org.opencontainers.image.licenses="MIT"
 
