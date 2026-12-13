@@ -16,6 +16,7 @@ from python_on_whales import DockerClient
 
 from tests.constants import (
     REGISTRY_CONTAINER_NAME,
+    REGISTRY_CONTAINER_PORT,
     REGISTRY_IMAGE,
     REGISTRY_PORT,
 )
@@ -155,7 +156,7 @@ def registry(podman_client: DockerClient) -> Generator[str, Any]:
     podman_client.container.run(
         REGISTRY_IMAGE,
         name=REGISTRY_CONTAINER_NAME,
-        publish=[(REGISTRY_PORT, REGISTRY_PORT)],
+        publish=[(REGISTRY_PORT, REGISTRY_CONTAINER_PORT)],
         detach=True,
     )
     registry: str = f"{get_registry_host()}:{REGISTRY_PORT}"
