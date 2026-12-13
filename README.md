@@ -16,16 +16,12 @@ New versions of that image will be build when a [new stable version of Wine was 
 podman pull ghcr.io/max-pfeiffer/debian-wine:latest
 ```
 
-**GitHub Container Registry:** https://github.com/max-pfeiffer/debian-wine-oci-container-image/pkgs/container/debian-wine
-
 Images are published with a signed [build provenance attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds),
 which can be verified with the GitHub CLI:
 
 ```shell
 gh attestation verify oci://ghcr.io/max-pfeiffer/debian-wine:latest --owner max-pfeiffer
 ```
-
-**GitHub Repository:** https://github.com/max-pfeiffer/debian-wine-oci-container-image
 
 ## Development
 The image is defined in [build/Containerfile](build/Containerfile) and built with [Podman](https://podman.io/).
