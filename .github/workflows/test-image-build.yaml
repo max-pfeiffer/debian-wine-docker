@@ -35,7 +35,7 @@ jobs:
           sudo mkdir -p /etc/containers/registries.conf.d
           sudo tee /etc/containers/registries.conf.d/insecure-localhost.conf > /dev/null <<'EOF'
           [[registry]]
-          location = "localhost:5000"
+          location = "localhost:5001"
           insecure = true
           EOF
       - name: Show Podman version

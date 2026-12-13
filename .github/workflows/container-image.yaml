@@ -1,0 +1,69 @@
+name: Container Image
+
+on:
+  workflow_call:
+    inputs:
+      PUBLISH_MANUALLY:
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+
+# Never let the nightly and a manual run push the same tags at the same time
+concurrency:
+  group: publish-container-image
+  cancel-in-progress: false
+
+jobs:
+  publish-container-image:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Push to ghcr.io with the workflow's GITHUB_TOKEN
+      packages: write
+      # Build provenance attestation
+      id-token: write
+      attestations: write
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Set up Python environment
+        uses: ./.github/actions/setup-environment
+      - name: Install dependencies
+        run: |
+          uv sync --locked --no-dev
+      - name: Show Podman version
+        run: podman version
+      - name: Build image with Podman and publish to GitHub Container Registry
+        id: publish
+        env:
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_MANUALLY: ${{ inputs.PUBLISH_MANUALLY }}
+        run: |
+          uv run --locked --no-dev python -m build.publish
+      # actions/attest pushes the attestation with Docker's registry
+      # credentials, podman's login is not visible to it.
+      - name: Log in to GitHub Container Registry for the attestation
+        if: steps.publish.outputs.digest != ''
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+      - name: Attest build provenance
+        # No digest when the build was skipped because the tag already exists
+        if: steps.publish.outputs.digest != ''
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ghcr.io/max-pfeiffer/debian-wine
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+          # Storage records are only supported for organization-owned repositories
+          create-storage-record: false
+      - name: Log out of GitHub Container Registry
+        if: always()
+        run: docker logout ghcr.io

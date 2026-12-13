@@ -70,7 +70,11 @@ def podman_connection() -> str | None:
     if podman_connection:
         return podman_connection
 
-    default_architecture: str = get_podman_host_architecture(None)
+    try:
+        default_architecture: str = get_podman_host_architecture(None)
+    except subprocess.CalledProcessError:
+        # E.g. the local Podman machine is stopped: try the other connections.
+        default_architecture = "unreachable"
     if default_architecture == "amd64":
         return None
 
