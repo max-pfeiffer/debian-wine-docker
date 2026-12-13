@@ -259,7 +259,7 @@ wheels = [
 ]
 
 [[package]]
-name = "debian-wine-docker"
+name = "debian-wine-oci-container-image"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

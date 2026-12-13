@@ -3,6 +3,7 @@
 import gzip
 import io
 import os
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -10,6 +11,16 @@ import requests
 import semver
 from debian.deb822 import Packages
 from python_on_whales import DockerClient
+
+GHCR: str = "ghcr.io"
+IMAGE_REPOSITORY: str = "max-pfeiffer/debian-wine"
+MANIFEST_MEDIA_TYPES: tuple[str, ...] = (
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+)
+REQUEST_TIMEOUT: float = 30.0
 
 
 def get_podman_client() -> DockerClient:
@@ -36,6 +47,29 @@ def get_context() -> Path:
     return Path(__file__).parent.resolve()
 
 
+def get_git_revision() -> str | None:
+    """Return the commit the image is built from.
+
+    Uses GITHUB_SHA in GitHub Actions, the local git checkout otherwise.
+
+    :return: The commit SHA, or None if it cannot be determined.
+    """
+    github_sha: str | None = os.environ.get("GITHUB_SHA")
+    if github_sha:
+        return github_sha
+    try:
+        completed_process = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=get_context(),
+            capture_output=True,
+            check=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return completed_process.stdout.strip()
+
+
 def get_containerfile() -> Path:
     """Return path to the Containerfile.
 
@@ -54,7 +88,7 @@ def get_image_reference(
     :param image_version:
     :return:
     """
-    reference: str = f"{registry}/pfeiffermax/debian-wine:{tag}"
+    reference: str = f"{registry}/{IMAGE_REPOSITORY}:{tag}"
     return reference
 
 
@@ -83,19 +117,73 @@ def get_latest_wine_stable_version() -> str:
     return latest_version
 
 
-def tag_exists(new_tag: str) -> bool:
-    """Pull tag data from Docker Hub and check if tag already exists.
+class RegistryAccessError(Exception):
+    """GHCR refused access to the image repository."""
 
-    :param new_tag:
+
+def _get_ghcr_pull_token(username: str | None, token: str | None) -> str | None:
+    """Request a GHCR pull token for the image repository.
+
+    :param username: Optional GHCR username.
+    :param token: Optional GHCR token, e.g. the GitHub Actions GITHUB_TOKEN.
+    :return: The bearer token, or None if the package does not exist yet.
+    :raises RegistryAccessError: If GHCR refuses authenticated access.
+    """
+    auth: tuple[str, str] | None = (username, token) if username and token else None
+    response = requests.get(
+        f"https://{GHCR}/token",
+        params={"scope": f"repository:{IMAGE_REPOSITORY}:pull"},
+        auth=auth,
+        timeout=REQUEST_TIMEOUT,
+    )
+    if response.status_code == 403:
+        if auth is None:
+            # Anonymous: GHCR answers 403 for a package that does not exist
+            # yet (or a private one), so it cannot have this tag.
+            return None
+        raise RegistryAccessError(
+            f"GHCR refused access to {IMAGE_REPOSITORY} for user {username}. "
+            "Check that the package is linked to this repository and that the "
+            "repository has Actions access in the package settings."
+        )
+    response.raise_for_status()
+    return response.json()["token"]
+
+
+def get_manifest_digest(
+    tag: str, username: str | None = None, token: str | None = None
+) -> str | None:
+    """Return the digest of the image tag published on GHCR.
+
+    :param tag: Image tag to look up.
+    :param username: Optional GHCR username.
+    :param token: Optional GHCR token, e.g. the GitHub Actions GITHUB_TOKEN.
+    :return: The manifest digest, or None if the tag is not published.
+    """
+    bearer_token: str | None = _get_ghcr_pull_token(username, token)
+    if bearer_token is None:
+        return None
+
+    response = requests.head(
+        f"https://{GHCR}/v2/{IMAGE_REPOSITORY}/manifests/{tag}",
+        headers={
+            "Authorization": f"Bearer {bearer_token}",
+            "Accept": ", ".join(MANIFEST_MEDIA_TYPES),
+        },
+        timeout=REQUEST_TIMEOUT,
+    )
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    return response.headers["Docker-Content-Digest"]
+
+
+def tag_exists(tag: str, username: str | None = None, token: str | None = None) -> bool:
+    """Check whether the image tag is already published on GHCR.
+
+    :param tag: Image tag to look for.
+    :param username: Optional GHCR username.
+    :param token: Optional GHCR token, e.g. the GitHub Actions GITHUB_TOKEN.
     :return:
     """
-    response = requests.get(
-        "https://hub.docker.com/v2/namespaces/pfeiffermax/repositories/debian-wine/tags"
-    )
-    response.raise_for_status()
-    tags: dict = response.json()["results"]
-    matching_tags: list[dict] = [tag for tag in tags if (new_tag in tag["name"])]
-    if matching_tags:
-        return True
-    else:
-        return False
+    return get_manifest_digest(tag, username, token) is not None

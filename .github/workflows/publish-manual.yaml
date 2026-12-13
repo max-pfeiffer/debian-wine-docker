@@ -1,4 +1,4 @@
-name: Publish Docker Image Manually
+name: Publish Container Image Manually
 
 on:
   workflow_dispatch:
@@ -7,10 +7,13 @@ permissions:
   contents: read
 
 jobs:
-  call-publish-docker-image:
-    uses: ./.github/workflows/docker-image.yaml
+  call-publish-container-image:
+    # A called workflow can't get more permissions than its caller grants
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/container-image.yaml
     with:
       PUBLISH_MANUALLY: true
-    secrets:
-      DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
-      DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}

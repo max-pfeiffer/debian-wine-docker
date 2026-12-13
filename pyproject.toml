@@ -1,7 +1,7 @@
 [project]
-name = "debian-wine-docker"
+name = "debian-wine-oci-container-image"
 version = "0.1.0"
-description = "Debian image with Wine"
+description = "Debian Wine OCI container image"
 authors = [
     {name = "Max Pfeiffer", email = "max@maxpfeiffer.ch"}
 ]

@@ -16,6 +16,7 @@ from python_on_whales import DockerClient
 
 from tests.constants import (
     REGISTRY_CONTAINER_NAME,
+    REGISTRY_CONTAINER_PORT,
     REGISTRY_IMAGE,
     REGISTRY_PORT,
 )
@@ -70,7 +71,11 @@ def podman_connection() -> str | None:
     if podman_connection:
         return podman_connection
 
-    default_architecture: str = get_podman_host_architecture(None)
+    try:
+        default_architecture: str = get_podman_host_architecture(None)
+    except subprocess.CalledProcessError:
+        # E.g. the local Podman machine is stopped: try the other connections.
+        default_architecture = "unreachable"
     if default_architecture == "amd64":
         return None
 
@@ -151,7 +156,7 @@ def registry(podman_client: DockerClient) -> Generator[str, Any]:
     podman_client.container.run(
         REGISTRY_IMAGE,
         name=REGISTRY_CONTAINER_NAME,
-        publish=[(REGISTRY_PORT, REGISTRY_PORT)],
+        publish=[(REGISTRY_PORT, REGISTRY_CONTAINER_PORT)],
         detach=True,
     )
     registry: str = f"{get_registry_host()}:{REGISTRY_PORT}"

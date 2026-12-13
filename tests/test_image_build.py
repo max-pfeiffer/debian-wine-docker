@@ -24,8 +24,8 @@ def test_image_build(
     result: Result = cli_runner.invoke(
         main,
         env={
-            "DOCKER_HUB_USERNAME": REGISTRY_USERNAME,
-            "DOCKER_HUB_TOKEN": REGISTRY_TOKEN,
+            "REGISTRY_USERNAME": REGISTRY_USERNAME,
+            "REGISTRY_TOKEN": REGISTRY_TOKEN,
             "REGISTRY": registry,
             "PUBLISH_MANUALLY": "1",
         },
@@ -35,10 +35,10 @@ def test_image_build(
     response = requests.get(f"http://{registry}/v2/_catalog", timeout=10)
 
     assert response.status_code == 200
-    assert response.json() == {"repositories": ["pfeiffermax/debian-wine"]}
+    assert response.json() == {"repositories": ["max-pfeiffer/debian-wine"]}
 
     response = requests.get(
-        f"http://{registry}/v2/pfeiffermax/debian-wine/tags/list", timeout=10
+        f"http://{registry}/v2/max-pfeiffer/debian-wine/tags/list", timeout=10
     )
 
     assert response.status_code == 200
