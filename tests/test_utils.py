@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 from build.utils import (
+    get_containerfile,
     get_context,
     get_image_reference,
     get_latest_wine_stable_version,
@@ -298,3 +299,15 @@ def test_tag_exists_calls_raise_for_status(mocker) -> None:
     tag_exists("9.0.0")
 
     mock_response.raise_for_status.assert_called_once()
+
+
+def test_get_containerfile_exists() -> None:
+    """Verify get_containerfile points to the Containerfile in the build context.
+
+    :returns: None
+    :rtype: None
+    """
+    containerfile = get_containerfile()
+    assert containerfile.name == "Containerfile"
+    assert containerfile.parent == get_context()
+    assert containerfile.is_file()

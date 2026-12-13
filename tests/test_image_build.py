@@ -1,31 +1,24 @@
-"""Tests Docker image build."""
+"""Tests container image build."""
 
+import requests
 from build.publish import main
-from build.utils import (
-    get_latest_wine_stable_version,
-)
+from build.utils import get_image_reference, get_latest_wine_stable_version
 from click.testing import CliRunner, Result
-from furl import furl
 from python_on_whales import DockerClient
-from requests import Response, get
-from requests.auth import HTTPBasicAuth
-from testcontainers.registry import DockerRegistryContainer
 
-from tests.constants import REGISTRY_PASSWORD, REGISTRY_TOKEN, REGISTRY_USERNAME
-
-BASIC_AUTH: HTTPBasicAuth = HTTPBasicAuth(REGISTRY_USERNAME, REGISTRY_PASSWORD)
+from tests.constants import REGISTRY_TOKEN, REGISTRY_USERNAME
 
 
 def test_image_build(
-    registry_container: DockerRegistryContainer,
+    registry: str,
     cli_runner: CliRunner,
-    docker_client: DockerClient,
-):
-    """Test building the Docker image.
+    podman_client: DockerClient,
+) -> None:
+    """Test building the container image with Podman and pushing it.
 
-    :param registry_container:
+    :param registry:
     :param cli_runner:
-    :param docker_client:
+    :param podman_client:
     :return:
     """
     result: Result = cli_runner.invoke(
@@ -33,34 +26,30 @@ def test_image_build(
         env={
             "DOCKER_HUB_USERNAME": REGISTRY_USERNAME,
             "DOCKER_HUB_TOKEN": REGISTRY_TOKEN,
-            "REGISTRY": registry_container.get_registry(),
+            "REGISTRY": registry,
             "PUBLISH_MANUALLY": "1",
         },
     )
-    assert result.exit_code == 0
+    assert result.exit_code == 0, result.output
 
-    furl_item: furl = furl(f"http://{registry_container.get_registry()}").add(
-        path="v2/_catalog"
-    )
-
-    # response: Response = get(furl_item.url, auth=BASIC_AUTH)
-    response: Response = get(furl_item.url)
+    response = requests.get(f"http://{registry}/v2/_catalog", timeout=10)
 
     assert response.status_code == 200
     assert response.json() == {"repositories": ["pfeiffermax/debian-wine"]}
 
-    furl_item: furl = furl(f"http://{registry_container.get_registry()}").add(
-        path="v2/pfeiffermax/debian-wine/tags/list"
+    response = requests.get(
+        f"http://{registry}/v2/pfeiffermax/debian-wine/tags/list", timeout=10
     )
-
-    # response: Response = get(furl_item.url, auth=BASIC_AUTH)
-    response: Response = get(furl_item.url)
 
     assert response.status_code == 200
 
     response_image_tags: list[str] = response.json()["tags"]
 
-    tag = get_latest_wine_stable_version()
+    wine_version: str = get_latest_wine_stable_version()
 
-    assert tag in response_image_tags
+    assert wine_version in response_image_tags
     assert "latest" in response_image_tags
+
+    # Built images are cleaned up from the Podman host after publishing
+    for tag in (wine_version, "latest"):
+        assert not podman_client.image.exists(get_image_reference(registry, tag))

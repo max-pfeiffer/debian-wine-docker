@@ -1,1 +1,1 @@
-"""Docker Image build."""
+"""Container image build."""

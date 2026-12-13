@@ -2,20 +2,46 @@
 
 import gzip
 import io
+import os
 import urllib.request
 from pathlib import Path
 
 import requests
 import semver
 from debian.deb822 import Packages
+from python_on_whales import DockerClient
+
+
+def get_podman_client() -> DockerClient:
+    """Return the Python on Whales client configured for Podman.
+
+    If the PODMAN_CONNECTION environment variable is set, the client uses
+    that Podman system connection. This way a remote Podman host can build
+    the linux/amd64 image, e.g. when working on an arm64 machine.
+
+    :return:
+    """
+    client_call: list[str] = ["podman"]
+    podman_connection: str | None = os.environ.get("PODMAN_CONNECTION")
+    if podman_connection:
+        client_call += ["--connection", podman_connection]
+    return DockerClient(client_call=client_call, client_type="podman")
 
 
 def get_context() -> Path:
-    """Return Docker build context.
+    """Return container build context.
 
     :return:
     """
     return Path(__file__).parent.resolve()
+
+
+def get_containerfile() -> Path:
+    """Return path to the Containerfile.
+
+    :return:
+    """
+    return get_context() / "Containerfile"
 
 
 def get_image_reference(
