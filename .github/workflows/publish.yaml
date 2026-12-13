@@ -1,4 +1,4 @@
-name: Publish Docker Image
+name: Publish Container Image
 
 on:
   schedule:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  call-publish-docker-image:
+  call-publish-container-image:
     uses: ./.github/workflows/docker-image.yaml
     secrets:
       DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}

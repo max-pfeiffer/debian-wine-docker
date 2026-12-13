@@ -4,11 +4,11 @@
 [![codecov](https://codecov.io/gh/max-pfeiffer/debian-wine-docker/graph/badge.svg?token=cFP6WZqhOs)](https://codecov.io/gh/max-pfeiffer/debian-wine-docker)
 [![Code Quality](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml)
 [![Test Image Build](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/test-image-build.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/test-image-build.yaml)
-[![Publish Docker Image](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml)
-![Docker Image Size (latest semver)](https://img.shields.io/docker/image-size/pfeiffermax/debian-wine?sort=semver)
+[![Publish Container Image](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/publish.yaml)
+![Container Image Size (latest semver)](https://img.shields.io/docker/image-size/pfeiffermax/debian-wine?sort=semver)
 ![Docker Pulls](https://img.shields.io/docker/pulls/pfeiffermax/debian-wine)
 
-# Debian Wine Docker Image
+# Debian Wine OCI Container Image
 Slim Debian image with [Wine](https://www.winehq.org/) installed.
 
 New versions of that image will be build when a [new stable version of Wine was released](https://gitlab.winehq.org/wine/wine/-/releases).
