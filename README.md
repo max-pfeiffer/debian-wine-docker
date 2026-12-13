@@ -1,4 +1,5 @@
-[![Poetry](https://img.shields.io/endpoint?url=https://python-poetry.org/badge/v0.json)](https://python-poetry.org/)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![codecov](https://codecov.io/gh/max-pfeiffer/debian-wine-docker/graph/badge.svg?token=cFP6WZqhOs)](https://codecov.io/gh/max-pfeiffer/debian-wine-docker)
 [![Code Quality](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml/badge.svg)](https://github.com/max-pfeiffer/debian-wine-docker/actions/workflows/code-quality.yaml)

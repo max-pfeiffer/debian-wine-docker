@@ -1,18 +1,23 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
   ],
   "timezone": "Europe/Zurich",
   "schedule": ["* * * * 4"],
   "semanticCommits": "enabled",
-  "enabledManagers": ["poetry"],
+  "enabledManagers": ["pep621", "github-actions", "pre-commit"],
+  "pre-commit": {
+    "enabled": true
+  },
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["* * * * 4"]
   },
   "packageRules": [
     {
+      "matchManagers": ["pep621"],
       "matchUpdateTypes": ["minor", "patch", "lockFileMaintenance"],
       "automerge": true
     }

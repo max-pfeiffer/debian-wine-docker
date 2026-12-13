@@ -13,21 +13,26 @@ on:
       DOCKER_HUB_TOKEN:
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   publish-docker-image:
     runs-on: ubuntu-24.04
+    env:
+      UV_LOCKED: "1"
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Set up Python environment
         uses: ./.github/actions/setup-environment
       - name: Install dependencies
         run: |
-          poetry install --without dev --no-interaction --no-root
+          uv sync --locked --no-dev
       - name: Build and publish Images to Docker Hub
         env:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
           PUBLISH_MANUALLY: ${{ inputs.PUBLISH_MANUALLY }}
         run: |          
-          poetry run python -m build.publish
+          uv run --locked --no-dev python -m build.publish

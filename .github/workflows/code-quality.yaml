@@ -9,19 +9,33 @@ on:
       - .github/**
       - build/**
       - tests/**
-      - poetry.lock
+      - .pre-commit-config.yaml
+      - .python-version
+      - pyproject.toml
+      - uv.lock
+
+permissions:
+  contents: read
 
 jobs:
   code-quality:
     runs-on: ubuntu-24.04
+    env:
+      UV_LOCKED: "1"
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Set up Python environment
         uses: ./.github/actions/setup-environment
       - name: Install dependencies
         run: |
-          poetry install --with dev --no-interaction --no-root
-      - name: Run ruff
+          uv sync --locked
+      - name: Run pre-commit hooks
+        env:
+          # ty runs in its own step below
+          SKIP: ty
         run: |
-          poetry run pre-commit run -a 
+          uv run pre-commit run -a
+      - name: Run ty type checker
+        run: |
+          uv run ty check
